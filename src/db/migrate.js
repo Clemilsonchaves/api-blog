@@ -1,10 +1,5 @@
 import pg from 'pg'
 import Postgrator from 'postgrator'
-import path from 'path'
-import { fileURLToPath } from 'url'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
 
 export async function runMigrations() {
   const client = new pg.Client({
@@ -15,7 +10,7 @@ export async function runMigrations() {
     password: process.env.DB_PASSWORD || 'postgres',
   })
 
-  const migrationPattern = path.resolve(__dirname, '../../migrations/*.sql')
+  const migrationPattern = new URL('../../migrations/*', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
   console.log('Migration pattern:', migrationPattern)
 
   const postgrator = new Postgrator({
@@ -29,12 +24,16 @@ export async function runMigrations() {
 
   try {
     await client.connect()
+    console.log('Connected to database')
+    const migrations = await postgrator.getMigrations()
+    console.log('Available migrations:', migrations.map(m => ({ version: m.version, name: m.name })))
+    
     const appliedMigrations = await postgrator.migrate()
     console.log('Migrations applied:', appliedMigrations)
     await client.end()
     return appliedMigrations
   } catch (error) {
-    console.error('Migration error:', error)
+    console.error('Migration error:', error.message || error)
     await client.end()
     throw error
   }
