@@ -1,0 +1,409 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Blog",
+    "description": "API para gerenciar posts de blog com IA (Mastra AI + Google Generative AI)",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Clemilson Chaves",
+      "url": "https://github.com/Clemilsonchaves"
+    },
+    "license": {
+      "name": "ISC"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Desenvolvimento"
+    },
+    {
+      "url": "https://api.seu-dominio.com",
+      "description": "Produção"
+    }
+  ],
+  "paths": {
+    "/posts/draft": {
+      "get": {
+        "summary": "Listar todos os posts",
+        "description": "Retorna uma lista de todos os posts de blog criados",
+        "operationId": "getAllPosts",
+        "tags": ["Posts"],
+        "responses": {
+          "200": {
+            "description": "Lista de posts retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Post"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "B6t0LNqHTgD3RsOoJYPtn",
+                      "title": "Introdução ao TypeScript",
+                      "content": "# Introdução ao TypeScript\n\nTypeScript é um superconjunto tipado de JavaScript...",
+                      "created_at": "2026-12-06T19:54:58.919Z",
+                      "published_at": null,
+                      "approved_at": null,
+                      "rejected_at": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar novo post com IA",
+        "description": "Cria um novo post de blog usando IA generativa. A IA gera o título e conteúdo em Markdown baseado na ideia fornecida",
+        "operationId": "createPost",
+        "tags": ["Posts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["idea"],
+                "properties": {
+                  "idea": {
+                    "type": "string",
+                    "description": "Ideia ou tema para o post de blog",
+                    "example": "Introdução ao TypeScript"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Post criado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Post"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida - 'idea' é obrigatório",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro ao criar post (falha na IA ou banco de dados)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{id}/approve": {
+      "patch": {
+        "summary": "Aprovar post",
+        "description": "Marca um post como aprovado, definindo o timestamp 'approved_at'",
+        "operationId": "approvePost",
+        "tags": ["Posts"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID único do post",
+            "schema": {
+              "type": "string",
+              "example": "B6t0LNqHTgD3RsOoJYPtn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post aprovado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Post"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{id}/reject": {
+      "patch": {
+        "summary": "Rejeitar post",
+        "description": "Marca um post como rejeitado, definindo o timestamp 'rejected_at'",
+        "operationId": "rejectPost",
+        "tags": ["Posts"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID único do post",
+            "schema": {
+              "type": "string",
+              "example": "B6t0LNqHTgD3RsOoJYPtn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post rejeitado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Post"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{id}/unapprove": {
+      "patch": {
+        "summary": "Remover aprovação de post",
+        "description": "Remove a aprovação de um post, limpando o timestamp 'approved_at'",
+        "operationId": "unapprovePost",
+        "tags": ["Posts"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID único do post",
+            "schema": {
+              "type": "string",
+              "example": "B6t0LNqHTgD3RsOoJYPtn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aprovação removida com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Post"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs/json": {
+      "get": {
+        "summary": "OpenAPI Specification",
+        "description": "Retorna a especificação OpenAPI (Swagger) da API em formato JSON",
+        "operationId": "getSwaggerSpec",
+        "tags": ["Documentação"],
+        "responses": {
+          "200": {
+            "description": "Especificação OpenAPI retornada com sucesso"
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "summary": "Swagger UI",
+        "description": "Interface interativa para explorar e testar os endpoints da API",
+        "operationId": "getSwaggerUI",
+        "tags": ["Documentação"],
+        "responses": {
+          "200": {
+            "description": "Swagger UI carregado com sucesso"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Post": {
+        "type": "object",
+        "required": ["id", "title", "content", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID único do post (nanoid)",
+            "example": "B6t0LNqHTgD3RsOoJYPtn"
+          },
+          "title": {
+            "type": "string",
+            "description": "Título do post gerado pela IA",
+            "example": "Introdução ao TypeScript: O Guia Completo"
+          },
+          "content": {
+            "type": "string",
+            "description": "Conteúdo do post em Markdown gerado pela IA",
+            "example": "# Introdução ao TypeScript\n\n## O que é TypeScript?\n\nTypeScript é um superconjunto tipado de JavaScript..."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Data/hora de criação do post",
+            "example": "2026-12-06T19:54:58.919Z"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Data/hora de publicação (opcional)",
+            "example": null
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Data/hora de aprovação (opcional)",
+            "example": "2026-12-06T19:55:12.456Z"
+          },
+          "rejected_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Data/hora de rejeição (opcional)",
+            "example": null
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Mensagem de erro",
+            "example": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Posts",
+      "description": "Operações relacionadas a posts de blog"
+    },
+    {
+      "name": "Documentação",
+      "description": "Endpoints de documentação e especificação"
+    }
+  ]
+}

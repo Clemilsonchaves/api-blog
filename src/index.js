@@ -3,6 +3,7 @@ import http from 'node:http'
 import { createPostDraft } from './services/create-post-draft.js'
 import { runMigrations } from './db/migrate.js'
 import { getAllPosts, insertPost, approvePost, rejectPost, unapprovePost } from './db/queries.js'
+import { serveSwagger } from './swagger-handler.js'
 
 const { API_PORT = 8080, API_HOST = 'localhost', API_PROTOCOL = 'http' } = process.env
 
@@ -12,6 +13,17 @@ const server = http.createServer((req, res) => {
   const { url, method } = req
   const paths = url.split('?').filter(Boolean)
   const path = paths.at(0) || '/'
+
+  // Servir documentação Swagger
+  if (serveSwagger(req, res)) {
+    return
+  }
+
+  // Health check
+  if (path === '/' && method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    return res.end(JSON.stringify({ status: 'ok', message: 'API Blog is running' }))
+  }
 
   if (path === '/posts/draft' && method === 'GET') {
     return (async () => {
@@ -104,7 +116,10 @@ const server = http.createServer((req, res) => {
       }
     })()
   }
-  return res.end(JSON.stringify({ message: "Not Found" }))
+
+  // 404 - Not Found
+  res.writeHead(404, { 'Content-Type': 'application/json' })
+  return res.end(JSON.stringify({ message: 'Endpoint not found' }))
 })
 
 async function start() {
