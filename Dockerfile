@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instalar dependências de produção
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm install --production --verbose
 
 # Stage 2: Runtime
 FROM node:20-alpine

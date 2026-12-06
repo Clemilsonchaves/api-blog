@@ -12,7 +12,7 @@
     "migrate:status": "node --env-file=.env scripts/migrate.js status",
     "docker:build": "docker build -t api-blog:latest -t api-blog:1.0.0 .",
     "docker:push": "docker push api-blog:latest && docker push api-blog:1.0.0",
-    "docker:run": "docker run -p 8080:8080 --env-file=.env --name api-blog api-blog:latest",
+    "docker:run": "docker run -d -p 8080:8080 --name api-blog -e DB_HOST=host.docker.internal -e DB_PORT=5432 -e DB_NAME=blog_db -e DB_USER=postgres -e DB_PASSWORD=postgres -e GOOGLE_GENERATIVE_AI_API_KEY=your_key_here api-blog:latest",
     "docker:stop": "docker stop api-blog && docker rm api-blog"
   },
   "dependencies": {
