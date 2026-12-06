@@ -1,0 +1,29 @@
+{
+  "name": "api-blog",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --env-file=.env --watch src/index.js",
+    "migrate": "node --env-file=.env scripts/migrate.js up",
+    "migrate:up": "node --env-file=.env scripts/migrate.js up",
+    "migrate:rollback": "node --env-file=.env scripts/migrate.js rollback",
+    "migrate:status": "node --env-file=.env scripts/migrate.js status",
+    "docker:build": "docker build -t api-blog:latest -t api-blog:1.0.0 .",
+    "docker:push": "docker push api-blog:latest && docker push api-blog:1.0.0",
+    "docker:run": "docker run -p 8080:8080 --env-file=.env --name api-blog api-blog:latest",
+    "docker:stop": "docker stop api-blog && docker rm api-blog"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.86.0",
+    "dotenv": "^16.0.3",
+    "nanoid": "^6.0.2",
+    "pg": "^8.23.1",
+    "postgrator": "^8.0.1",
+    "postgrator-cli": "^10.0.0",
+    "zod": "^4.6.7"
+  },
+  "license": "ISC",
+  "type": "module"
+}
